@@ -7,6 +7,7 @@ import (
     "net/http"
 	"strings"
 	"strconv"
+    "errors"
 )
 
 type ListHandler struct {
@@ -60,7 +61,7 @@ func (h *ListHandler) CreateList(w http.ResponseWriter, r *http.Request) {
 	}
 	list, err := h.service.CreateList(input.Title)
 	if err != nil {
-    	if err.Error() == "title must be 1..100 chars" {
+    	if errors.Is(err, service.ErrTitleRequired) {
        		h.sendValidationError(w, err.Error())
         return
     	}
@@ -82,7 +83,7 @@ func (h *ListHandler) GetListByID(w http.ResponseWriter, r *http.Request) {
 	id := pathPart[len(pathPart) -1]
 	list, err := h.service.GetListByID(id)
 	if err != nil {
-		if err.Error() == "list not found"{
+		if errors.Is(err, service.ErrListNotFound) {
 			h.sendNotFound(w, err.Error())
 		return
 		}
@@ -146,11 +147,11 @@ func (h *ListHandler) UpdateList(w http.ResponseWriter, r *http.Request) {
     }
     list, err := h.service.UpdateList(id, input.Title)
     if err != nil {
-        if err.Error() == "list not found" {
+        if errors.Is(err, service.ErrListNotFound) {
             h.sendNotFound(w, err.Error())
             return
         }
-        if err.Error() == "title must be 1..100 chars" {
+        if errors.Is(err, service.ErrTitleRequired) {
             h.sendValidationError(w, err.Error())
             return
         }
@@ -171,7 +172,7 @@ func (h *ListHandler) DeleteList(w http.ResponseWriter, r *http.Request) {
     id := pathParts[len(pathParts)-1]
     err := h.service.DeleteList(id)
     if err != nil {
-        if err.Error() == "list not found" {
+        if errors.Is(err, service.ErrListNotFound) {
             h.sendNotFound(w, err.Error())
             return
         }
