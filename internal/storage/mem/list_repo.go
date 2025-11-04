@@ -1,7 +1,7 @@
 package mem
 
 import (
-    "sprint1/internal/domain"
+    "EDU2/internal/domain"
 )
 
 type ListRepository interface {

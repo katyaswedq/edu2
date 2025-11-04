@@ -1,7 +1,7 @@
 package middleware
 
 import (
-	"sprint1/pkg/logger"
+	"EDU2/pkg/logger"
 	"net/http"
 	"time"
 )
