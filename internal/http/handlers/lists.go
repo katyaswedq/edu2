@@ -1,4 +1,3 @@
-// internal/http/handlers/lists.go
 package handlers
 
 import (
@@ -48,6 +47,17 @@ func (h *ListHandler) sendBadRequest(w http.ResponseWriter, message string) {
 	h.sendError(w, "VALIDATION_FAILED", message, http.StatusBadRequest)
 }
 
+// CreateList создает список
+// @Summary Создать список
+// @Description Создает новый список
+// @Tags Lists
+// @Accept json
+// @Produce json
+// @Param input body domain.CreateListRequest true "Данные списка"
+// @Success 201 {object} domain.List
+// @Failure 400 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /api/v1/lists [post]
 func (h *ListHandler) CreateList(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if r.Method != http.MethodPost {
@@ -75,6 +85,17 @@ func (h *ListHandler) CreateList(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// GetListByID возвращает список по ID
+// @Summary Получить список по id
+// @Description Возвращает список по идентификатору
+// @Tags Lists
+// @Accept json
+// @Produce json
+// @Param id path string true "UUID списка"
+// @Success 200 {object} domain.List
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /api/v1/lists/{id} [get]
 func (h *ListHandler) GetListByID(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if r.Method != http.MethodGet {
@@ -97,6 +118,18 @@ func (h *ListHandler) GetListByID(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// GetAllLists возвращает все списки
+// @Summary Получить списки
+// @Description Возвращает все списки с пагинацией
+// @Tags Lists
+// @Accept json
+// @Produce json
+// @Param limit query int false "Лимит" default(20)
+// @Param offset query int false "Смещение" default(0)
+// @Success 200 {array} domain.List
+// @Header 200 {string} X-Total-Count "Общее количество списков"
+// @Failure 500 {object} map[string]interface{}
+// @Router /api/v1/lists [get]
 func (h *ListHandler) GetAllLists(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if r.Method != http.MethodGet {
@@ -156,6 +189,19 @@ func (h *ListHandler) SearchLists(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(lists)
 }
 
+// UpdateList обновляет список
+// @Summary Обновить список
+// @Description Обновляет заголовок списка
+// @Tags Lists
+// @Accept json
+// @Produce json
+// @Param id path string true "UUID списка"
+// @Param input body domain.UpdateListRequest true "Данные для обновления"
+// @Success 200 {object} domain.List
+// @Failure 400 {object} map[string]interface{}
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /api/v1/lists/{id} [patch]
 func (h *ListHandler) UpdateList(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if r.Method != http.MethodPatch {
@@ -188,6 +234,17 @@ func (h *ListHandler) UpdateList(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(list)
 }
 
+// DeleteList удаляет список
+// @Summary Удалить список
+// @Description Удаляет список по идентификатору
+// @Tags Lists
+// @Accept json
+// @Produce json
+// @Param id path string true "UUID списка"
+// @Success 204
+// @Failure 404 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /api/v1/lists/{id} [delete]
 func (h *ListHandler) DeleteList(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if r.Method != http.MethodDelete {
@@ -208,6 +265,17 @@ func (h *ListHandler) DeleteList(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// SearchLists ищет списки по заголовку
+// @Summary Поиск списков
+// @Description Ищет списки по заголовку
+// @Tags Lists
+// @Accept json
+// @Produce json
+// @Param q query string true "Поисковый запрос"
+// @Success 200 {array} domain.List
+// @Failure 400 {object} map[string]interface{}
+// @Failure 500 {object} map[string]interface{}
+// @Router /api/v1/lists/search [get]
 func (h *ListHandler) HealthCheck(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if r.Method != http.MethodGet {

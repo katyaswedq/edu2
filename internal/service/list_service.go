@@ -1,4 +1,3 @@
-// internal/service/list_service.go
 package service
 
 import (

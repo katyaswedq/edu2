@@ -2,12 +2,14 @@ openapi: 3.0.3
 info:
   title: Lists API
   version: "1.0.0"
-  description: REST API для управления списками (CRUD, in-memory)
+  description: REST API для управления списками и задачами
 servers:
   - url: http://localhost:8080
 tags:
   - name: Lists
     description: Операции со списками
+  - name: Tasks
+    description: Операции с задачами
   - name: Health
     description: Проверка состояния сервиса
 paths:
@@ -117,6 +119,131 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
+  /api/v1/lists/{listID}/tasks:
+    post:
+      tags: [Tasks]
+      operationId: createTask
+      summary: Создать задачу в списке
+      parameters:
+        - $ref: '#/components/parameters/ListId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+            examples:
+              example:
+                value:
+                  text: Купить молоко
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    get:
+      tags: [Tasks]
+      operationId: listTasks
+      summary: Получить задачи списка
+      parameters:
+        - $ref: '#/components/parameters/ListId'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: Ок
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+          headers:
+            X-Total-Count:
+              schema:
+                type: integer
+              description: Общее количество задач
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/tasks/{taskID}:
+    get:
+      tags: [Tasks]
+      operationId: getTask
+      summary: Получить задачу по id
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: Ок
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags: [Tasks]
+      operationId: updateTask
+      summary: Обновить задачу
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+            examples:
+              example1:
+                value:
+                  text: Купить хлеб
+              example2:
+                value:
+                  completed: true
+              example3:
+                value:
+                  text: Купить хлеб и молоко
+                  completed: true
+      responses:
+        '200':
+          description: Ок
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Tasks]
+      operationId: deleteTask
+      summary: Удалить задачу
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '204':
+          description: Удалено
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
   /health:
     get:
       tags: [Health]
@@ -139,6 +266,22 @@ components:
       in: path
       required: true
       description: UUID списка
+      schema:
+        type: string
+        format: uuid
+    ListId:
+      name: listID
+      in: path
+      required: true
+      description: UUID списка
+      schema:
+        type: string
+        format: uuid
+    TaskId:
+      name: taskID
+      in: path
+      required: true
+      description: UUID задачи
       schema:
         type: string
         format: uuid
@@ -183,6 +326,44 @@ components:
         title: Дом
         created_at: "2025-01-01T12:00:00Z"
 
+    Task:
+      type: object
+      required: [id, list_id, text, completed, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор задачи
+        list_id:
+          type: string
+          format: uuid
+          description: Идентификатор списка
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Текст задачи
+        completed:
+          type: boolean
+          description: Статус выполнения
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Время создания (RFC3339)
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Время обновления (RFC3339)
+      example:
+        id: "660e8400-e29b-41d4-a716-446655440000"
+        list_id: "550e8400-e29b-41d4-a716-446655440000"
+        text: "Купить молоко"
+        completed: false
+        created_at: "2025-01-01T12:00:00Z"
+        updated_at: "2025-01-01T12:00:00Z"
+
     CreateListRequest:
       type: object
       required: [title]
@@ -200,6 +381,25 @@ components:
           type: string
           minLength: 1
           maxLength: 100
+
+    CreateTaskRequest:
+      type: object
+      required: [text]
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+
+    UpdateTaskRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+        completed:
+          type: boolean
 
     Error:
       type: object
@@ -236,6 +436,10 @@ components:
               value:
                 code: NOT_FOUND
                 message: list not found
+            taskExample:
+              value:
+                code: NOT_FOUND
+                message: task not found
     ValidationError:
       description: Ошибка валидации запроса
       content:
@@ -247,6 +451,10 @@ components:
               value:
                 code: VALIDATION_FAILED
                 message: title must be 1..100 chars
+            taskExample:
+              value:
+                code: VALIDATION_FAILED
+                message: text must be 1..500 chars
     ServerError:
       description: Внутренняя ошибка сервера
       content:

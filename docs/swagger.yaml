@@ -1,0 +1,453 @@
+basePath: /
+definitions:
+  domain.CreateListRequest:
+    properties:
+      description:
+        type: string
+      title:
+        type: string
+    type: object
+  domain.CreateTaskRequest:
+    properties:
+      text:
+        type: string
+    type: object
+  domain.List:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      title:
+        type: string
+    type: object
+  domain.Task:
+    properties:
+      completed:
+        type: boolean
+      created_at:
+        type: string
+      id:
+        type: string
+      list_id:
+        type: string
+      text:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  domain.UpdateListRequest:
+    properties:
+      description:
+        type: string
+      title:
+        type: string
+    type: object
+  domain.UpdateTaskRequest:
+    properties:
+      completed:
+        type: boolean
+      text:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: REST API для управления списками и задачами
+  title: Lists API
+  version: 1.0.0
+paths:
+  /api/v1/lists:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает все списки с пагинацией
+      parameters:
+      - default: 20
+        description: Лимит
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Смещение
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          headers:
+            X-Total-Count:
+              description: Общее количество списков
+              type: string
+          schema:
+            items:
+              $ref: '#/definitions/domain.List'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Получить списки
+      tags:
+      - Lists
+    post:
+      consumes:
+      - application/json
+      description: Создает новый список
+      parameters:
+      - description: Данные списка
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/domain.CreateListRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.List'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Создать список
+      tags:
+      - Lists
+  /api/v1/lists/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Удаляет список по идентификатору
+      parameters:
+      - description: UUID списка
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Удалить список
+      tags:
+      - Lists
+    get:
+      consumes:
+      - application/json
+      description: Возвращает список по идентификатору
+      parameters:
+      - description: UUID списка
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.List'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Получить список по id
+      tags:
+      - Lists
+    patch:
+      consumes:
+      - application/json
+      description: Обновляет заголовок списка
+      parameters:
+      - description: UUID списка
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Данные для обновления
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/domain.UpdateListRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.List'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Обновить список
+      tags:
+      - Lists
+  /api/v1/lists/{listID}/tasks:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает все задачи указанного списка с пагинацией
+      parameters:
+      - description: UUID списка
+        in: path
+        name: listID
+        required: true
+        type: string
+      - default: 20
+        description: Лимит
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Смещение
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          headers:
+            X-Total-Count:
+              description: Общее количество задач
+              type: string
+          schema:
+            items:
+              $ref: '#/definitions/domain.Task'
+            type: array
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Получить задачи списка
+      tags:
+      - Tasks
+    post:
+      consumes:
+      - application/json
+      description: Создает новую задачу в указанном списке
+      parameters:
+      - description: UUID списка
+        in: path
+        name: listID
+        required: true
+        type: string
+      - description: Данные задачи
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/domain.CreateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/domain.Task'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Создать задачу в списке
+      tags:
+      - Tasks
+  /api/v1/lists/search:
+    get:
+      consumes:
+      - application/json
+      description: Ищет списки по заголовку
+      parameters:
+      - description: Поисковый запрос
+        in: query
+        name: q
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/domain.List'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Поиск списков
+      tags:
+      - Lists
+  /api/v1/tasks/{taskID}:
+    delete:
+      consumes:
+      - application/json
+      description: Удаляет задачу по идентификатору
+      parameters:
+      - description: UUID задачи
+        in: path
+        name: taskID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Удалить задачу
+      tags:
+      - Tasks
+    get:
+      consumes:
+      - application/json
+      description: Возвращает задачу по идентификатору
+      parameters:
+      - description: UUID задачи
+        in: path
+        name: taskID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Task'
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Получить задачу по id
+      tags:
+      - Tasks
+    patch:
+      consumes:
+      - application/json
+      description: Обновляет текст и/или статус выполнения задачи
+      parameters:
+      - description: UUID задачи
+        in: path
+        name: taskID
+        required: true
+        type: string
+      - description: Данные для обновления
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/domain.UpdateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Task'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Обновить задачу
+      tags:
+      - Tasks
+schemes:
+- http
+swagger: "2.0"
