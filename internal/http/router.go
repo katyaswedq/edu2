@@ -8,7 +8,6 @@ import (
 	"EDU2/internal/service"
 
 	"github.com/go-chi/chi/v5"
-	httpSwagger "github.com/swaggo/http-swagger"
 )
 
 func NewRouter(listService service.ListService, taskService service.TaskService) http.Handler {
@@ -19,12 +18,7 @@ func NewRouter(listService service.ListService, taskService service.TaskService)
 	
 	r.Use(middleware.RequestID)
 	r.Use(middleware.Logging)
-	
-	r.Get("/health", listHandler.HealthCheck)
-	
-	r.Get("/swagger/*", httpSwagger.Handler(
-		httpSwagger.URL("/swagger/doc.json"),
-	))
+
 	
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Route("/lists", func(r chi.Router) {

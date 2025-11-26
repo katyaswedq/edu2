@@ -3,9 +3,7 @@
 // @description REST API для управления списками и задачами
 
 // @host localhost:8080
-// @BasePath /
-
-// @schemes http
+// @BasePath 
 package main
 
 import (
